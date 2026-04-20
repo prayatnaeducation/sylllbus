@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>प्रयत्न क्लासेज - BSTC सिलेबस ट्रैकर</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans Devanagari', sans-serif;
+            background-color: #f3f4f6; /* Light gray background */
+        }
+        
+        /* Custom styles for native details/summary accordion */
+        details > summary {
+            list-style: none;
+        }
+        details > summary::-webkit-details-marker {
+            display: none;
+        }
+        
+        /* Chevron animation for accordion */
+        details[open] summary .chevron {
+            transform: rotate(180deg);
+        }
+
+        /* Custom toggle buttons for Mobile-friendly touch */
+        .toggle-radio {
+            display: none;
+        }
+        .toggle-label {
+            transition: all 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* Prepared state (Green) */
+        .toggle-radio.prepared:checked + .toggle-label {
+            background-color: #10b981; /* Tailwind Emerald-500 */
+            color: white;
+            border-color: #10b981;
+            box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.3);
+        }
+        
+        /* Needs Revision state (Red) */
+        .toggle-radio.needs-revision:checked + .toggle-label {
+            background-color: #ef4444; /* Tailwind Red-500 */
+            color: white;
+            border-color: #ef4444;
+            box-shadow: 0 4px 6px -1px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Sticky bottom bar for submit button */
+        .bottom-bar {
+            box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="pb-24">
+
+    <!-- Header Section -->
+    <header class="bg-indigo-600 text-white shadow-md sticky top-0 z-10">
+        <div class="container mx-auto px-4 py-5 text-center">
+            <h1 class="text-2xl font-bold tracking-wide">प्रयत्न क्लासेज</h1>
+            <p class="text-indigo-200 text-sm mt-1">BSTC (Pre-D.El.Ed) सिलेबस ट्रैकर</p>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-6 max-w-2xl">
+        
+        <!-- Error Message Box -->
+        <div id="errorBox" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
+            <strong class="font-bold">कृपया ध्यान दें: </strong>
+            <span class="block sm:inline" id="errorMessage"></span>
+        </div>
+
+        <!-- Student Info Section -->
+        <div class="bg-white rounded-xl shadow-sm p-5 mb-6 border border-gray-100">
+            <div class="mb-4">
+                <label for="studentName" class="block text-gray-700 text-sm font-bold mb-2">स्टूडेंट का नाम (Student Name):</label>
+                <input type="text" id="studentName" class="shadow-sm border border-gray-300 text-gray-900 text-base rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-3" placeholder="अपना पूरा नाम लिखें">
+            </div>
+            <div>
+                <label for="batchName" class="block text-gray-700 text-sm font-bold mb-2">बैच का नाम (Batch):</label>
+                <input type="text" id="batchName" class="shadow-sm border border-gray-300 text-gray-900 text-base rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-3" placeholder="उदा. Morning Batch / Target BSTC">
+            </div>
+        </div>
+
+        <h2 class="text-xl font-bold text-gray-800 mb-4 px-1">सिलेबस ट्रैकर</h2>
+        
+        <!-- Syllabus Accordions Container -->
+        <div id="syllabusContainer" class="space-y-4">
+            <!-- Content will be injected here by JavaScript -->
+        </div>
+
+    </main>
+
+    <!-- Floating Submit Button -->
+    <div class="fixed bottom-0 left-0 right-0 bg-white bottom-bar p-4 z-20">
+        <div class="container mx-auto max-w-2xl">
+            <button onclick="submitToWhatsApp()" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-6 rounded-xl shadow-lg transition duration-200 flex justify-center items-center gap-2 text-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" /><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" /></svg>
+                Submit & Send to WhatsApp
+            </button>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // Syllabus Data structure
+        const syllabusData = [
+            {
+                part: "राजस्थान सामान्य ज्ञान",
+                topics: [
+                    "राजस्थान के उच्चाधिकारी, सांसद एवं राज्य की मंत्रिपरिषद", "राजस्थान बजट 2024-25 एवं आर्थिक समीक्षा-2023-24", "राजस्थान की स्थिति, विस्तार, आकृति एवं भौतिक स्वरूप", "राजस्थान का अपवाह तंत्र: नदियाँ एवं झीलें", "राजस्थान की जलवायु एवं मृदा", "राज्य व्यवस्थापिका, कार्यपालिका एवं न्यायपालिका", "जिला प्रशासन", "राजस्थान में स्थानीय स्वशासन: ग्रामीण एवं शहरी", "राजस्थान की कृषि", "राजस्थान की प्रमुख सिंचाई व पेयजल परियोजनाएँ", "पशुधन", "राजस्थान में प्राकृतिक वनस्पति, वन एवं वन्य जीव", "शिक्षा", "राजस्थान में ऊर्जा", "राजस्थान के उद्योग", "राजस्थान की खान एवं खनिज सम्पदाएँ", "राजस्थान में परिवहन", "राजस्थान में पर्यटन", "सहकारी समितियाँ", "राजस्थान में आर्थिक नियोजन", "अकाल, सूखा एवं बाढ़", "राजस्थान की जनसंख्या", "राजस्थान में चिकित्सा एवं स्वास्थ्य कार्यक्रम", "सामाजिक न्याय व कल्याण योजनाएँ", "विकास कार्यक्रम", "निर्धनता एवं बेरोजगारी", "राजस्थान के लोक देवता एवं लोक देवियाँ", "राजस्थान के लोक संत", "राजस्थान के प्रमुख त्योहार", "राजस्थान के प्रमुख मेले", "राजस्थान के प्रमुख रीति-रिवाज, प्रथाएँ, परम्पराएँ, वेशभूषा व आभूषण", "राजस्थान में जनजातियों का सामाजिक जीवन", "राजस्थान में लोक संगीत, लोक नृत्य एवं लोक नाट्य, संगीत वाद्य", "राजस्थानी की प्रमुख चित्रकला शैलियाँ", "राजस्थान की कला व क्राफ्ट", "राजस्थान में सभ्यता के प्राचीन स्थल (पुरातात्विक स्थल)", "राजस्थान की विरासत: महत्त्वपूर्ण पर्यटन स्थल, किले व स्मारक", "राजस्थानी भाषा, बोलियाँ एवं साहित्य", "राजस्थान के प्रमुख साहित्य कला एवं संगीत संस्थान", "राजस्थान के इतिहास के प्रमुख स्रोत", "राजस्थान का इतिहास", "1857 की क्रांति", "राजस्थान में स्वतंत्रता आंदोलन, राजनीतिक चेतना व जन-आन्दोलन: किसान आन्दोलन, जनजाति आन्दोलन एवं प्रजामंडल आन्दोलन", "राजस्थान का एकीकरण"
+                ]
+            },
+            {
+                part: "हिन्दी",
+                topics: [
+                    "हिन्दी वर्णमाला", "सन्धि व सन्धि विच्छेद", "सामासिक पदों की रचना और समास विग्रह", "उपसर्ग", "प्रत्यय", "शब्द-भेद (तत्सम/तद्भव/देशज/विदेशी)", "एकार्थक प्रतीत होने वाले/समानार्थक शब्द", "समश्रुति भिन्नार्थक शब्द (शब्द-युग्म)", "विलोम / विपरीतार्थक शब्द / प्रतिलोम", "पर्यायवाची शब्द", "वाक्य रचना", "कारक", "वाक्यांश के लिए एक सार्थक शब्द", "शब्द शुद्धि (वर्तनी शुद्धि)"
+                ]
+            },
+            {
+                part: "English (अंग्रेजी)",
+                topics: [
+                    "Tenses", "Prepositions", "Articles and Other Determiners", "Narration : Direct & Indirect", "Connectives/Conjunctions", "Synonyms & Antonyms and One Word Substitutions", "Comprehension Passage", "Spotting errors", "Sentence Completion", "Correction of Sentences", "Kinds of Sentences", "Spellings/Detecting Mis-spelt words"
+                ]
+            },
+            {
+                part: "शिक्षण अभिरुचि",
+                topics: [
+                    "शिक्षण अधिगम", "नेतृत्व गुण", "सृजनात्मकता", "सतत् एवं समग्र मूल्यांकन", "सम्प्रेषण कौशल", "व्यावसायिक अभिवृत्ति", "सामाजिक संवेदनशीलता"
+                ]
+            },
+            {
+                part: "मानसिक योग्यता परीक्षण",
+                topics: [
+                    "सादृश्यता (Analogy)", "वर्गीकरण या बेमेल को अलग करना (Classification / Odd ONE out)", "वर्णमाला परीक्षण (Alphabet Test)", "सांकेतिक भाषा (Coding-Decoding)", "श्रृंखला परीक्षण (Series Test)", "लुप्त संख्या ज्ञात करना (Find Missing Number)", "संबंधों से संबंधित समस्याएँ (Blood Relation)", "दिशा ज्ञान परीक्षण (Direction Sense Test)", "व्यवस्थित क्रम (Sitting Arrangement)", "घड़ी परीक्षण (Clock Test)", "कैलेण्डर (Calendar)", "गणितीय संक्रियाएँ (Mathematical Operations)", "तार्किक वेन आरेख (Venn Diagram)", "घन, घनाभ और पासा (Cube, Cuboid & Dice)", "अव्यवस्थित (Jumbling)", "आयु परीक्षण (Age Test)", "अंकगणितीय तर्कशक्ति (Arithmetical Reasoning)", "आकृतियों की गणना करना (Counting of Figures)", "असुमेलित (बेमेल आकृति) को अलग करना (Odd One Out)", "समानता/सादृश्यता (Analogy)", "दर्पण एवं जल प्रतिबिम्ब (Mirror and Water Image)", "न्याय वाक्य (Syllogism)", "अभिकथन एवं कारण (Assertion & Reason)", "कथन एवं तर्क (Statement & Argument)", "कथन एवं मान्यताएँ (Statement & Assumptions)"
+                ]
+            }
+        ];
+
+        // Function to render the syllabus UI dynamically
+        function renderSyllabus() {
+            const container = document.getElementById('syllabusContainer');
+            let htmlContent = '';
+
+            syllabusData.forEach((section, sectionIdx) => {
+                let topicsHtml = '';
+                
+                section.topics.forEach((topic, topicIdx) => {
+                    const uniqueId = `sec${sectionIdx}_top${topicIdx}`;
+                    topicsHtml += `
+                        <div class="py-4 border-b border-gray-100 last:border-0">
+                            <h3 class="text-gray-800 font-medium text-base mb-3 leading-snug">${topic}</h3>
+                            <div class="flex gap-3">
+                                <!-- Prepared Toggle -->
+                                <div class="flex-1">
+                                    <input type="radio" id="${uniqueId}_yes" name="topic_${uniqueId}" value="prepared" class="toggle-radio prepared" data-topic="${topic}">
+                                    <label for="${uniqueId}_yes" class="toggle-label block w-full text-center border-2 border-gray-200 bg-white text-gray-600 py-2.5 rounded-lg text-sm font-semibold cursor-pointer">
+                                        ✅ आता है
+                                    </label>
+                                </div>
+                                <!-- Needs Revision Toggle -->
+                                <div class="flex-1">
+                                    <input type="radio" id="${uniqueId}_no" name="topic_${uniqueId}" value="needs_revision" class="toggle-radio needs-revision" data-topic="${topic}">
+                                    <label for="${uniqueId}_no" class="toggle-label block w-full text-center border-2 border-gray-200 bg-white text-gray-600 py-2.5 rounded-lg text-sm font-semibold cursor-pointer">
+                                        ❌ नहीं आता
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                // Set first accordion open by default
+                const isOpen = sectionIdx === 0 ? 'open' : '';
+
+                htmlContent += `
+                    <details class="group bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden" ${isOpen}>
+                        <summary class="flex justify-between items-center font-bold cursor-pointer list-none p-5 text-gray-800 hover:bg-gray-50 active:bg-gray-100 transition">
+                            <span class="text-lg">${section.part}</span>
+                            <span class="chevron transition-transform duration-300">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </span>
+                        </summary>
+                        <div class="p-5 pt-0 bg-white">
+                            ${topicsHtml}
+                        </div>
+                    </details>
+                `;
+            });
+
+            container.innerHTML = htmlContent;
+        }
+
+        // Initialize UI
+        document.addEventListener('DOMContentLoaded', renderSyllabus);
+
+        // Function to show custom error message
+        function showError(msg) {
+            const errorBox = document.getElementById('errorBox');
+            const errorMessage = document.getElementById('errorMessage');
+            errorMessage.textContent = msg;
+            errorBox.classList.remove('hidden');
+            // Scroll to top to see the error
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // Hide after 4 seconds
+            setTimeout(() => {
+                errorBox.classList.add('hidden');
+            }, 4000);
+        }
+
+        // Handle Submit & WhatsApp Redirection
+        function submitToWhatsApp() {
+            const studentName = document.getElementById('studentName').value.trim();
+            const batchName = document.getElementById('batchName').value.trim();
+
+            // Validation
+            if (!studentName) {
+                showError("कृपया अपना नाम भरें।");
+                return;
+            }
+            if (!batchName) {
+                showError("कृपया अपने बैच का नाम भरें।");
+                return;
+            }
+
+            // Collect Data
+            let preparedTopics = [];
+            let needsRevisionTopics = [];
+
+            const allRadios = document.querySelectorAll('.toggle-radio:checked');
+            
+            allRadios.forEach(radio => {
+                const topicName = radio.getAttribute('data-topic');
+                if (radio.value === 'prepared') {
+                    preparedTopics.push(topicName);
+                } else if (radio.value === 'needs_revision') {
+                    needsRevisionTopics.push(topicName);
+                }
+            });
+
+            // Message Formatting
+            let whatsappMessage = `🎓 *प्रयत्न क्लासेज - BSTC अपडेट*\n\n`;
+            whatsappMessage += `*Student Name:* ${studentName}\n`;
+            whatsappMessage += `*Batch:* ${batchName}\n\n`;
+            
+            whatsappMessage += `*✅ तैयार टॉपिक्स:*\n`;
+            if (preparedTopics.length > 0) {
+                preparedTopics.forEach(topic => {
+                    whatsappMessage += `> ${topic}\n`;
+                });
+            } else {
+                whatsappMessage += `> (कोई टॉपिक चुना नहीं गया)\n`;
+            }
+
+            whatsappMessage += `\n*❌ कमजोर टॉपिक्स:*\n`;
+            if (needsRevisionTopics.length > 0) {
+                needsRevisionTopics.forEach(topic => {
+                    whatsappMessage += `> ${topic}\n`;
+                });
+            } else {
+                whatsappMessage += `> (कोई टॉपिक चुना नहीं गया)\n`;
+            }
+
+            // Target Phone Number (Including 91 for India)
+            const phoneNumber = "919588818840";
+            
+            // Encode message for URL
+            const encodedMessage = encodeURIComponent(whatsappMessage);
+            
+            // Open WhatsApp
+            const whatsappURL = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
+            window.open(whatsappURL, '_blank');
+        }
+    </script>
+</body>
+</html>
